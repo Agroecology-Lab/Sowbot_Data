@@ -231,6 +231,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="devkit_mavlink_bridge.html">devkit_mavlink_bridge</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html">devkit_mavlink_bridge.gnss_relay_node</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.GnssRelayNode"><code class="docutils literal notranslate"><span class="pre">GnssRelayNode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html">devkit_mavlink_bridge.mavlink_bridge_node</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.MavlinkBridgeNode"><code class="docutils literal notranslate"><span class="pre">MavlinkBridgeNode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
@@ -238,6 +243,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.modules.html">devkit_mavlink_bridge.modules</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.ekf_state_handler.html">devkit_mavlink_bridge.modules.ekf_state_handler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.gnss_relay.html">devkit_mavlink_bridge.modules.gnss_relay</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.gps_status_handler.html">devkit_mavlink_bridge.modules.gps_status_handler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.latest_messages.html">devkit_mavlink_bridge.modules.latest_messages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.link_monitor.html">devkit_mavlink_bridge.modules.link_monitor</a></li>
@@ -805,6 +811,12 @@ readings the UI needs, without exposing any ROS wiring.</p>
 <dt class="sig sig-object py" id="devkit_ui.application_services.telemetry_application_service.TelemetryApplicationService.estop_front_active">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">estop_front_active</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#devkit_ui.application_services.telemetry_application_service.TelemetryApplicationService.estop_front_active" title="Link to this definition"></a></dt>
 <dd><p>Return whether the front hardware e-stop is active.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="devkit_ui.application_services.telemetry_application_service.TelemetryApplicationService.fresh_gps">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fresh_gps</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NavSatFix</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#devkit_ui.application_services.telemetry_application_service.TelemetryApplicationService.fresh_gps" title="Link to this definition"></a></dt>
+<dd><p>Return the latest GNSS message, or None if the feed has gone quiet.</p>
 </dd></dl>
 
 <dl class="py property">

@@ -228,6 +228,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.html">devkit_mavlink_bridge</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html">devkit_mavlink_bridge.gnss_relay_node</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.GnssRelayNode"><code class="docutils literal notranslate"><span class="pre">GnssRelayNode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html">devkit_mavlink_bridge.mavlink_bridge_node</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.MavlinkBridgeNode"><code class="docutils literal notranslate"><span class="pre">MavlinkBridgeNode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
@@ -235,6 +240,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.modules.html">devkit_mavlink_bridge.modules</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.modules.ekf_state_handler.html">devkit_mavlink_bridge.modules.ekf_state_handler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.modules.gnss_relay.html">devkit_mavlink_bridge.modules.gnss_relay</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.modules.gps_status_handler.html">devkit_mavlink_bridge.modules.gps_status_handler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.modules.latest_messages.html">devkit_mavlink_bridge.modules.latest_messages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../../_autosummary/devkit_mavlink_bridge.modules.link_monitor.html">devkit_mavlink_bridge.modules.link_monitor</a></li>
@@ -780,29 +786,23 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">plan_vm</span><span class="p">:</span> <span class="n">PlanViewModel</span><span class="p">,</span> <span class="n">mission_vm</span><span class="p">:</span> <span class="n">MissionViewModel</span><span class="p">,</span>
                  <span class="n">obstacle_vm</span><span class="p">:</span> <span class="n">ObstacleViewModel</span><span class="p">,</span> <span class="n">topo_vm</span><span class="p">:</span> <span class="n">TopologyViewModel</span><span class="p">,</span>
                  <span class="n">authoring</span><span class="p">:</span> <span class="n">MapAuthoringViewModel</span><span class="p">,</span> <span class="n">gps</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Compose the Plan page from its cards, with state of its own for this browser session.</span>
-
-<span class="sd">        Parameters:</span>
-<span class="sd">            plan_vm (PlanViewModel): Plans, imports, saves and repairs rows, and opens the page state.</span>
-<span class="sd">            mission_vm (MissionViewModel): The saved missions, this session&#39;s mission queue, and</span>
-<span class="sd">                running or cancelling a mission.</span>
-<span class="sd">            obstacle_vm (ObstacleViewModel): The obstacles drawn on the map and planned around.</span>
-<span class="sd">            topo_vm (TopologyViewModel): Names the nodes of a row before it is deleted.</span>
-<span class="sd">            authoring (MapAuthoringViewModel): Deletes a confirmed row from the map.</span>
-<span class="sd">            gps (tuple[float, float] | None): The robot&#39;s (lat, lon) to centre the map on, or None.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Compose the Plan page from cards with state isolated per browser session.&quot;&quot;&quot;</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">classes</span><span class="p">(</span><span class="s1">&#39;w-full gap-0&#39;</span><span class="p">)</span>
         <span class="k">with</span> <span class="bp">self</span><span class="p">:</span>
             <span class="n">state</span> <span class="o">=</span> <span class="n">plan_vm</span><span class="o">.</span><span class="n">open_page</span><span class="p">()</span>
+
+            <span class="c1"># The map and its planner controls share one top row and one map instance.</span>
             <span class="k">with</span> <span class="n">ui</span><span class="o">.</span><span class="n">row</span><span class="p">()</span><span class="o">.</span><span class="n">classes</span><span class="p">(</span><span class="s1">&#39;w-full gap-3 items-start mb-3&#39;</span><span class="p">):</span>
                 <span class="n">boundary</span> <span class="o">=</span> <span class="n">BoundaryMapCard</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">gps</span><span class="p">)</span>
+
+                <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">delete_row</span><span class="p">(</span><span class="n">row_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">                    </span><span class="sd">&quot;&quot;&quot;Ask for confirmation, then delete the row from the map.&quot;&quot;&quot;</span>
+                    <span class="k">await</span> <span class="n">confirm_delete_row</span><span class="p">(</span><span class="n">topo_vm</span><span class="p">,</span> <span class="n">row_id</span><span class="p">,</span> <span class="n">authoring</span><span class="o">.</span><span class="n">delete_row</span><span class="p">)</span>
+
                 <span class="n">controls</span> <span class="o">=</span> <span class="n">PlanControlsCard</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">plan_vm</span><span class="p">,</span> <span class="n">obstacle_vm</span><span class="p">,</span> <span class="n">boundary</span><span class="o">.</span><span class="n">map</span><span class="p">)</span>
 
-            <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">delete_row</span><span class="p">(</span><span class="n">row_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">                </span><span class="sd">&quot;&quot;&quot;Ask for confirmation, then delete the row from the map.&quot;&quot;&quot;</span>
-                <span class="k">await</span> <span class="n">confirm_delete_row</span><span class="p">(</span><span class="n">topo_vm</span><span class="p">,</span> <span class="n">row_id</span><span class="p">,</span> <span class="n">authoring</span><span class="o">.</span><span class="n">delete_row</span><span class="p">)</span>
-
+            <span class="c1"># Build the queue for this page session, and place the store inside the queue card.</span>
             <span class="n">queue</span> <span class="o">=</span> <span class="n">mission_vm</span><span class="o">.</span><span class="n">new_queue</span><span class="p">()</span>
             <span class="k">with</span> <span class="n">MissionQueueCard</span><span class="p">(</span><span class="n">queue</span><span class="p">,</span> <span class="n">plan_vm</span><span class="p">,</span> <span class="n">mission_vm</span><span class="p">,</span> <span class="n">delete_row</span><span class="p">)</span> <span class="k">as</span> <span class="n">queue_card</span><span class="p">:</span>
                 <span class="n">ui</span><span class="o">.</span><span class="n">separator</span><span class="p">()</span><span class="o">.</span><span class="n">classes</span><span class="p">(</span><span class="s1">&#39;my-3&#39;</span><span class="p">)</span>

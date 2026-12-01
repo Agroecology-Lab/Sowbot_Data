@@ -231,6 +231,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="devkit_mavlink_bridge.html">devkit_mavlink_bridge</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html">devkit_mavlink_bridge.gnss_relay_node</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.GnssRelayNode"><code class="docutils literal notranslate"><span class="pre">GnssRelayNode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html">devkit_mavlink_bridge.mavlink_bridge_node</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.MavlinkBridgeNode"><code class="docutils literal notranslate"><span class="pre">MavlinkBridgeNode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
@@ -238,6 +243,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.modules.html">devkit_mavlink_bridge.modules</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.ekf_state_handler.html">devkit_mavlink_bridge.modules.ekf_state_handler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.gnss_relay.html">devkit_mavlink_bridge.modules.gnss_relay</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.gps_status_handler.html">devkit_mavlink_bridge.modules.gps_status_handler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.latest_messages.html">devkit_mavlink_bridge.modules.latest_messages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.link_monitor.html">devkit_mavlink_bridge.modules.link_monitor</a></li>
@@ -784,7 +790,7 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="devkit_ui.pages.system.gps_card.GpsCard.refresh">
 <span class="sig-name descname"><span class="pre">refresh</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/devkit_ui/pages/system/gps_card.html#GpsCard.refresh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.pages.system.gps_card.GpsCard.refresh" title="Link to this definition"></a></dt>
-<dd><p>Refresh the map marker and GPS details, keeping the display when no message exists.</p>
+<dd><p>Show the latest fresh GNSS reading and hide the marker when it expires.</p>
 </dd></dl>
 
 </dd></dl>

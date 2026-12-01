@@ -11,6 +11,7 @@ devkit\_mavlink\_bridge.modules
    :recursive:
 
    ekf_state_handler
+   gnss_relay
    gps_status_handler
    latest_messages
    link_monitor

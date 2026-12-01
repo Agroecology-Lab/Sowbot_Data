@@ -228,6 +228,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.html">devkit_mavlink_bridge</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html">devkit_mavlink_bridge.gnss_relay_node</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.GnssRelayNode"><code class="docutils literal notranslate"><span class="pre">GnssRelayNode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html">devkit_mavlink_bridge.mavlink_bridge_node</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.MavlinkBridgeNode"><code class="docutils literal notranslate"><span class="pre">MavlinkBridgeNode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
@@ -235,6 +240,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.modules.html">devkit_mavlink_bridge.modules</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.modules.ekf_state_handler.html">devkit_mavlink_bridge.modules.ekf_state_handler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.modules.gnss_relay.html">devkit_mavlink_bridge.modules.gnss_relay</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.modules.gps_status_handler.html">devkit_mavlink_bridge.modules.gps_status_handler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.modules.latest_messages.html">devkit_mavlink_bridge.modules.latest_messages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../_autosummary/devkit_mavlink_bridge.modules.link_monitor.html">devkit_mavlink_bridge.modules.link_monitor</a></li>
@@ -765,6 +771,7 @@
 <span class="n">BACKOFF</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.12</span><span class="p">,</span> <span class="mf">0.48</span><span class="p">)</span>
 <span class="n">LBT_MAX</span> <span class="o">=</span> <span class="mf">2.0</span>       <span class="c1"># longest listen-before-talk wait</span>
 <span class="n">LOOKAHEAD</span> <span class="o">=</span> <span class="mi">2</span>       <span class="c1"># intended nodes announced beyond the current one (1 to 5; frame.MAX_NODES allows 5)</span>
+<span class="n">BOOT_JITTER</span> <span class="o">=</span> <span class="mf">1.0</span>   <span class="c1"># random delay up to BOOT_JITTER * scale wall-clock seconds (1.0 s unscaled is published)</span>
 <span class="n">STUCK</span> <span class="o">=</span> <span class="mf">3.0</span>         <span class="c1"># blocked this long by higher ids only: side-step</span>
 <span class="n">SIDESTEP_MAX</span> <span class="o">=</span> <span class="mi">10</span>   <span class="c1"># stop side-stepping after this many</span>
 
@@ -885,7 +892,7 @@
 <span class="sd">        At the side-step stop it waits until the route onward is announced clear.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">radio</span><span class="o">.</span><span class="n">set_handler</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">on_rx</span><span class="p">)</span>
-        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">)</span>      <span class="c1"># boot jitter</span>
+        <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">BOOT_JITTER</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">)</span>      <span class="c1"># boot jitter</span>
         <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
             <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_announce</span><span class="p">()</span>                                  <span class="c1"># the whole protocol: one frame per node</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">idx</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">route</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>

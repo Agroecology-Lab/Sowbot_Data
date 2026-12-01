@@ -231,6 +231,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="devkit_mavlink_bridge.html">devkit_mavlink_bridge</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html">devkit_mavlink_bridge.gnss_relay_node</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.GnssRelayNode"><code class="docutils literal notranslate"><span class="pre">GnssRelayNode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html">devkit_mavlink_bridge.mavlink_bridge_node</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.MavlinkBridgeNode"><code class="docutils literal notranslate"><span class="pre">MavlinkBridgeNode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
@@ -238,6 +243,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.modules.html">devkit_mavlink_bridge.modules</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.ekf_state_handler.html">devkit_mavlink_bridge.modules.ekf_state_handler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.gnss_relay.html">devkit_mavlink_bridge.modules.gnss_relay</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.gps_status_handler.html">devkit_mavlink_bridge.modules.gps_status_handler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.latest_messages.html">devkit_mavlink_bridge.modules.latest_messages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.link_monitor.html">devkit_mavlink_bridge.modules.link_monitor</a></li>
@@ -779,8 +785,7 @@
 <ul class="simple">
 <li><p>Look up the robot’s pose in the map frame through TF</p></li>
 </ul>
-<p>Freshness here is a real-world-elapsed-seconds concept regardless of simulator state, so
-all of it uses the gateway’s wall clock rather than the node clock. The node runs with
+<p>GNSS freshness uses elapsed time independent of simulated time. The node runs with
 use_sim_time=True in sim mode, and before Gazebo publishes /clock a sim-time clock is
 frozen at 0 — a timer driven by it never fires and “time since the last real fix”
 comparisons all read as “just happened”. That silently defeated the fake-GPS shim, so the
@@ -805,6 +810,18 @@ timer. Passed from manage.py through devkit.launch.py -&gt; ui.launch.py.</p></l
 </ul>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="devkit_ui.domain_services.telemetry_domain_service.TelemetryDomainService.fresh_gps">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fresh_gps</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NavSatFix</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#devkit_ui.domain_services.telemetry_domain_service.TelemetryDomainService.fresh_gps" title="Link to this definition"></a></dt>
+<dd><p>Return the cached GNSS message only while arrivals are recent.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="devkit_ui.domain_services.telemetry_domain_service.TelemetryDomainService.latest_gps">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">latest_gps</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NavSatFix</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#devkit_ui.domain_services.telemetry_domain_service.TelemetryDomainService.latest_gps" title="Link to this definition"></a></dt>
+<dd><p>Return the last cached GNSS message, regardless of age.</p>
 </dd></dl>
 
 <dl class="py method">

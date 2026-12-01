@@ -10,5 +10,6 @@
    :toctree:
    :recursive:
 
+   gnss_relay_node
    mavlink_bridge_node
    modules

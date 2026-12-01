@@ -228,6 +228,11 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.html">devkit_mavlink_bridge</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html">devkit_mavlink_bridge.gnss_relay_node</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.GnssRelayNode"><code class="docutils literal notranslate"><span class="pre">GnssRelayNode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html">devkit_mavlink_bridge.mavlink_bridge_node</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.MavlinkBridgeNode"><code class="docutils literal notranslate"><span class="pre">MavlinkBridgeNode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
@@ -235,6 +240,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.modules.html">devkit_mavlink_bridge.modules</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.modules.ekf_state_handler.html">devkit_mavlink_bridge.modules.ekf_state_handler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.modules.gnss_relay.html">devkit_mavlink_bridge.modules.gnss_relay</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.modules.gps_status_handler.html">devkit_mavlink_bridge.modules.gps_status_handler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.modules.latest_messages.html">devkit_mavlink_bridge.modules.latest_messages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/devkit_mavlink_bridge.modules.link_monitor.html">devkit_mavlink_bridge.modules.link_monitor</a></li>
@@ -868,7 +874,7 @@
             <span class="n">drop</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_edits</span><span class="o">.</span><span class="n">stage_drop</span><span class="p">(</span>
                 <span class="n">name</span><span class="p">,</span> <span class="n">row_id</span><span class="p">,</span> <span class="n">row_role</span><span class="p">,</span>
                 <span class="n">pose</span><span class="o">=</span><span class="p">(</span><span class="n">odom</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">odom</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">pose</span><span class="o">.</span><span class="n">position</span><span class="o">.</span><span class="n">y</span><span class="p">)</span> <span class="k">if</span> <span class="n">odom</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-                <span class="n">is_sim</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_sim</span><span class="p">,</span> <span class="n">gps</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_telemetry</span><span class="o">.</span><span class="n">latest_gps</span><span class="p">,</span> <span class="n">row_action</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">row_action</span><span class="p">,</span>
+                <span class="n">is_sim</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_is_sim</span><span class="p">,</span> <span class="n">gps</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_telemetry</span><span class="o">.</span><span class="n">fresh_gps</span><span class="p">,</span> <span class="n">row_action</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">row_action</span><span class="p">,</span>
                 <span class="n">current_node</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_topo_vm</span><span class="o">.</span><span class="n">current_node</span><span class="p">,</span>
                 <span class="n">selected_node</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_topo_vm</span><span class="o">.</span><span class="n">selected_node</span><span class="p">)</span>
         <span class="k">except</span> <span class="n">TopologyEditError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>

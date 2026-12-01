@@ -231,6 +231,11 @@
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="devkit_mavlink_bridge.html">devkit_mavlink_bridge</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html">devkit_mavlink_bridge.gnss_relay_node</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.GnssRelayNode"><code class="docutils literal notranslate"><span class="pre">GnssRelayNode</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.gnss_relay_node.html#devkit_mavlink_bridge.gnss_relay_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html">devkit_mavlink_bridge.mavlink_bridge_node</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.MavlinkBridgeNode"><code class="docutils literal notranslate"><span class="pre">MavlinkBridgeNode</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.mavlink_bridge_node.html#devkit_mavlink_bridge.mavlink_bridge_node.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
@@ -238,6 +243,7 @@
 </li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">devkit_mavlink_bridge.modules</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.ekf_state_handler.html">devkit_mavlink_bridge.modules.ekf_state_handler</a></li>
+<li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.gnss_relay.html">devkit_mavlink_bridge.modules.gnss_relay</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.gps_status_handler.html">devkit_mavlink_bridge.modules.gps_status_handler</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.latest_messages.html">devkit_mavlink_bridge.modules.latest_messages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="devkit_mavlink_bridge.modules.link_monitor.html">devkit_mavlink_bridge.modules.link_monitor</a></li>
@@ -761,25 +767,28 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.ekf_state_handler.html#module-devkit_mavlink_bridge.modules.ekf_state_handler" title="devkit_mavlink_bridge.modules.ekf_state_handler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ekf_state_handler</span></code></a></p></td>
 <td><p>Convert the flight controller's EKF3 state into ROS conventions.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.gps_status_handler.html#module-devkit_mavlink_bridge.modules.gps_status_handler" title="devkit_mavlink_bridge.modules.gps_status_handler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gps_status_handler</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.gnss_relay.html#module-devkit_mavlink_bridge.modules.gnss_relay" title="devkit_mavlink_bridge.modules.gnss_relay"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gnss_relay</span></code></a></p></td>
+<td><p>Choose which flight-controller fix feeds /gnss/fix.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.gps_status_handler.html#module-devkit_mavlink_bridge.modules.gps_status_handler" title="devkit_mavlink_bridge.modules.gps_status_handler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gps_status_handler</span></code></a></p></td>
 <td><p>Convert MAVLink GPS reports into ROS NavSatFix fields and diagnostics.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.latest_messages.html#module-devkit_mavlink_bridge.modules.latest_messages" title="devkit_mavlink_bridge.modules.latest_messages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">latest_messages</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.latest_messages.html#module-devkit_mavlink_bridge.modules.latest_messages" title="devkit_mavlink_bridge.modules.latest_messages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">latest_messages</span></code></a></p></td>
 <td><p>Latest-message store with ages, for combining MAVLink messages that arrive separately.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.link_monitor.html#module-devkit_mavlink_bridge.modules.link_monitor" title="devkit_mavlink_bridge.modules.link_monitor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">link_monitor</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.link_monitor.html#module-devkit_mavlink_bridge.modules.link_monitor" title="devkit_mavlink_bridge.modules.link_monitor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">link_monitor</span></code></a></p></td>
 <td><p>Flight-controller heartbeat monitor.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.position_target_handler.html#module-devkit_mavlink_bridge.modules.position_target_handler" title="devkit_mavlink_bridge.modules.position_target_handler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">position_target_handler</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.position_target_handler.html#module-devkit_mavlink_bridge.modules.position_target_handler" title="devkit_mavlink_bridge.modules.position_target_handler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">position_target_handler</span></code></a></p></td>
 <td><p>Build SET_POSITION_TARGET_LOCAL_NED (#84) messages from a Twist.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.rtcm_handler.html#module-devkit_mavlink_bridge.modules.rtcm_handler" title="devkit_mavlink_bridge.modules.rtcm_handler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rtcm_handler</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.rtcm_handler.html#module-devkit_mavlink_bridge.modules.rtcm_handler" title="devkit_mavlink_bridge.modules.rtcm_handler"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rtcm_handler</span></code></a></p></td>
 <td><p>Split an RTCM3 frame into GPS_RTCM_DATA (#233) fields.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.velocity_limits.html#module-devkit_mavlink_bridge.modules.velocity_limits" title="devkit_mavlink_bridge.modules.velocity_limits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">velocity_limits</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.velocity_limits.html#module-devkit_mavlink_bridge.modules.velocity_limits" title="devkit_mavlink_bridge.modules.velocity_limits"><code class="xref py py-obj docutils literal notranslate"><span class="pre">velocity_limits</span></code></a></p></td>
 <td><p>Speed limits for the cmd_vel -&gt; MAVLink path.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.velocity_watchdog.html#module-devkit_mavlink_bridge.modules.velocity_watchdog" title="devkit_mavlink_bridge.modules.velocity_watchdog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">velocity_watchdog</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="devkit_mavlink_bridge.modules.velocity_watchdog.html#module-devkit_mavlink_bridge.modules.velocity_watchdog" title="devkit_mavlink_bridge.modules.velocity_watchdog"><code class="xref py py-obj docutils literal notranslate"><span class="pre">velocity_watchdog</span></code></a></p></td>
 <td><p>Command-age watchdog for the cmd_vel -&gt; MAVLink path.</p></td>
 </tr>
 </tbody>
