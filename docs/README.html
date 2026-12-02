@@ -1036,6 +1036,11 @@ Set <code class="docutils literal notranslate"><span class="pre">SOWBOT_UI_PASSW
 Without it, anyone on the robot’s network can drive it.
 Basic auth is not encrypted, so also keep the robot’s Wi-Fi private.
 The container runs privileged on the host network.</p>
+<p><strong>For NTRIP</strong></p>
+<div class="highlight-cd notranslate"><div class="highlight"><pre><span></span>cp ntrip_secrets.yaml.template ntrip_secrets.yaml
+</pre></div>
+</div>
+<p>Edit the secrets if not using <a class="reference external" href="https://www.centipede-rtk.org/the-centipede-rtk-network">Centipede</a></p>
 <section id="id1">
 <h4>Linux<a class="headerlink" href="#id1" title="Link to this heading"></a></h4>
 <p>If you’re getting this error:</p>
