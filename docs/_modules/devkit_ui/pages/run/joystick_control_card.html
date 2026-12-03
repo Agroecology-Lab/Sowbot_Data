@@ -780,7 +780,7 @@
 <span class="sd">        Initialize the joystick control card with its state and control callbacks.</span>
 
 <span class="sd">        Parameters:</span>
-<span class="sd">            global_vm (GlobalViewModel): Global application state containing the emergency-stop status.</span>
+<span class="sd">            global_vm (GlobalViewModel): Global application state; its arm and disarm requests drive the flight controller buttons.</span>
 <span class="sd">            run_vm (RunViewModel): Run view model containing the joystick state and controls.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
 
@@ -816,18 +816,15 @@
                 <span class="n">ui</span><span class="o">.</span><span class="n">timer</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">run_vm</span><span class="o">.</span><span class="n">repeat_joystick</span><span class="p">)</span>
 
                 <span class="k">with</span> <span class="n">ui</span><span class="o">.</span><span class="n">column</span><span class="p">()</span><span class="o">.</span><span class="n">classes</span><span class="p">(</span><span class="s1">&#39;gap-3 items-center&#39;</span><span class="p">):</span>
-                    <span class="c1"># Emergency stop</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">estop_btn</span> <span class="o">=</span> <span class="n">ui</span><span class="o">.</span><span class="n">button</span><span class="p">(</span>
-                        <span class="n">on_click</span><span class="o">=</span><span class="k">lambda</span> <span class="n">_</span><span class="p">:</span> <span class="n">global_vm</span><span class="o">.</span><span class="n">toggle_estop</span><span class="p">()</span>
-                    <span class="p">)</span><span class="o">.</span><span class="n">props</span><span class="p">(</span><span class="s1">&#39;outline no-caps&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">classes</span><span class="p">(</span><span class="s1">&#39;estop-btn&#39;</span><span class="p">)</span>
-
-                    <span class="k">def</span><span class="w"> </span><span class="nf">sync_estop_state</span><span class="p">(</span><span class="n">is_active</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">estop_btn</span><span class="o">.</span><span class="n">props</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;color=</span><span class="si">{</span><span class="s2">&quot;negative&quot;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">is_active</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s2">&quot;primary&quot;</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
-                        <span class="k">return</span> <span class="s1">&#39;STOPPED&#39;</span> <span class="k">if</span> <span class="n">is_active</span> <span class="k">else</span> <span class="s1">&#39;E-Stop&#39;</span>
-
-                    <span class="bp">self</span><span class="o">.</span><span class="n">estop_btn</span><span class="o">.</span><span class="n">bind_text_from</span><span class="p">(</span>
-                        <span class="n">global_vm</span><span class="p">,</span> <span class="s1">&#39;soft_estop_active&#39;</span><span class="p">,</span>
-                        <span class="n">backward</span><span class="o">=</span><span class="n">sync_estop_state</span>
+                    <span class="c1"># Flight controller arm and disarm, through the MAVLink bridge services</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">arm_btn</span> <span class="o">=</span> <span class="n">ui</span><span class="o">.</span><span class="n">button</span><span class="p">(</span>
+                        <span class="s1">&#39;Arm&#39;</span><span class="p">,</span> <span class="n">on_click</span><span class="o">=</span><span class="k">lambda</span> <span class="n">_</span><span class="p">:</span> <span class="n">global_vm</span><span class="o">.</span><span class="n">arm</span><span class="p">()</span>
+                    <span class="p">)</span><span class="o">.</span><span class="n">props</span><span class="p">(</span><span class="s1">&#39;outline no-caps color=primary&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">classes</span><span class="p">(</span><span class="s1">&#39;estop-btn&#39;</span><span class="p">)</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">disarm_btn</span> <span class="o">=</span> <span class="n">ui</span><span class="o">.</span><span class="n">button</span><span class="p">(</span>
+                        <span class="s1">&#39;Disarm&#39;</span><span class="p">,</span> <span class="n">on_click</span><span class="o">=</span><span class="k">lambda</span> <span class="n">_</span><span class="p">:</span> <span class="n">global_vm</span><span class="o">.</span><span class="n">disarm</span><span class="p">()</span>
+                    <span class="p">)</span><span class="o">.</span><span class="n">props</span><span class="p">(</span><span class="s1">&#39;outline no-caps color=negative&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">classes</span><span class="p">(</span><span class="s1">&#39;estop-btn&#39;</span><span class="p">)</span>
+                    <span class="n">ui</span><span class="o">.</span><span class="n">label</span><span class="p">()</span><span class="o">.</span><span class="n">bind_text_from</span><span class="p">(</span><span class="n">global_vm</span><span class="p">,</span> <span class="s1">&#39;fc_status&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">classes</span><span class="p">(</span>
+                        <span class="s1">&#39;text-xs font-mono text-[#57606a] text-center max-w-[130px] whitespace-pre-line&#39;</span>
                     <span class="p">)</span>
 
                     <span class="c1"># Pose label</span>

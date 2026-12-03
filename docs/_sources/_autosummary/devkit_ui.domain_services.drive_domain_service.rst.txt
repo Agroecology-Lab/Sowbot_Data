@@ -9,4 +9,5 @@ devkit\_ui.domain\_services.drive\_domain\_service
    .. autosummary::
    
       DriveDomainService
+      FcResult
    

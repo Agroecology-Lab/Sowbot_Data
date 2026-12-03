@@ -757,13 +757,35 @@
   <h1>Source code for devkit_ui.domain_services.drive_domain_service</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">geometry_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Twist</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">std_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Bool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">std_srvs.srv</span><span class="w"> </span><span class="kn">import</span> <span class="n">Trigger</span>  <span class="c1"># pylint: disable=import-error</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">devkit_ui.qos</span><span class="w"> </span><span class="kn">import</span> <span class="n">SAFETY_QOS</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">devkit_ui.ros_gateway</span><span class="w"> </span><span class="kn">import</span> <span class="n">RosGateway</span>
+
+
+<span class="c1"># The bridge refuses fc/arm until its heartbeat reports GUIDED, which lags the set_guided request.</span>
+<span class="n">ARM_RETRY_PERIOD_S</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="n">ARM_RETRY_LIMIT</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="n">SERVICE_WAIT_S</span> <span class="o">=</span> <span class="mf">2.0</span>
+<span class="n">SERVICE_REPLY_S</span> <span class="o">=</span> <span class="mf">5.0</span>
+<span class="n">NOT_GUIDED_YET</span> <span class="o">=</span> <span class="s1">&#39;not in GUIDED&#39;</span>
+
+
+<div class="viewcode-block" id="FcResult">
+<a class="viewcode-back" href="../../../_autosummary/devkit_ui.domain_services.drive_domain_service.html#devkit_ui.domain_services.drive_domain_service.FcResult">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">FcResult</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Outcome of a flight controller command sent through the MAVLink bridge services.&quot;&quot;&quot;</span>
+    <span class="n">success</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="n">message</span><span class="p">:</span> <span class="nb">str</span></div>
+
 
 
 <div class="viewcode-block" id="DriveDomainService">
@@ -772,6 +794,7 @@
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Publish cmd_vel and the soft estop request, and report the driver&#39;s acknowledgement.</span>
 
 <span class="sd">    estop/soft is the request; estop/soft/state is the state the driver confirms after applying it.</span>
+<span class="sd">    Arm and disarm go to the MAVLink bridge services /fc/set_guided, /fc/arm and /fc/disarm.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
 <div class="viewcode-block" id="DriveDomainService.__init__">
@@ -783,6 +806,9 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_cmd_vel_pub</span> <span class="o">=</span> <span class="n">ros</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span><span class="n">Twist</span><span class="p">,</span> <span class="s1">&#39;cmd_vel&#39;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_estop_pub</span> <span class="o">=</span> <span class="n">ros</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span><span class="n">Bool</span><span class="p">,</span> <span class="s1">&#39;estop/soft&#39;</span><span class="p">,</span> <span class="n">SAFETY_QOS</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_soft_estop_callbacks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">bool</span><span class="p">],</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_guided_cli</span> <span class="o">=</span> <span class="n">ros</span><span class="o">.</span><span class="n">create_client</span><span class="p">(</span><span class="n">Trigger</span><span class="p">,</span> <span class="s1">&#39;/fc/set_guided&#39;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_arm_cli</span> <span class="o">=</span> <span class="n">ros</span><span class="o">.</span><span class="n">create_client</span><span class="p">(</span><span class="n">Trigger</span><span class="p">,</span> <span class="s1">&#39;/fc/arm&#39;</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_disarm_cli</span> <span class="o">=</span> <span class="n">ros</span><span class="o">.</span><span class="n">create_client</span><span class="p">(</span><span class="n">Trigger</span><span class="p">,</span> <span class="s1">&#39;/fc/disarm&#39;</span><span class="p">)</span>
         <span class="n">ros</span><span class="o">.</span><span class="n">create_subscription</span><span class="p">(</span><span class="n">Bool</span><span class="p">,</span> <span class="s1">&#39;estop/soft/state&#39;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_on_soft_estop_state</span><span class="p">,</span> <span class="n">SAFETY_QOS</span><span class="p">)</span></div>
 
 
@@ -828,6 +854,57 @@
         <span class="n">msg</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">new_state</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_estop_pub</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">new_state</span></div>
+
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_call</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">FcResult</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Call a Trigger service and wait for the reply. Runs on a worker thread, never the executor.</span>
+
+<span class="sd">        Report an absent service, a timeout or a service error as a failed FcResult.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">client</span><span class="o">.</span><span class="n">wait_for_service</span><span class="p">(</span><span class="n">timeout_sec</span><span class="o">=</span><span class="n">SERVICE_WAIT_S</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">FcResult</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: /fc service not available (is the MAVLink bridge running?)&#39;</span><span class="p">)</span>
+        <span class="n">replied</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
+        <span class="n">future</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">call_async</span><span class="p">(</span><span class="n">Trigger</span><span class="o">.</span><span class="n">Request</span><span class="p">())</span>
+        <span class="n">future</span><span class="o">.</span><span class="n">add_done_callback</span><span class="p">(</span><span class="k">lambda</span> <span class="n">_</span><span class="p">:</span> <span class="n">replied</span><span class="o">.</span><span class="n">set</span><span class="p">())</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">replied</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">SERVICE_REPLY_S</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">FcResult</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: no reply from the bridge&#39;</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">future</span><span class="o">.</span><span class="n">result</span><span class="p">()</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># pylint: disable=broad-exception-caught</span>
+            <span class="k">return</span> <span class="n">FcResult</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">FcResult</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">success</span><span class="p">),</span> <span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">message</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span>
+
+<div class="viewcode-block" id="DriveDomainService.arm">
+<a class="viewcode-back" href="../../../_autosummary/devkit_ui.domain_services.drive_domain_service.html#devkit_ui.domain_services.drive_domain_service.DriveDomainService.arm">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">arm</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">on_done</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">FcResult</span><span class="p">],</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Select GUIDED, then arm, on a worker thread; report the outcome through on_done.</span>
+
+<span class="sd">        The bridge only confirms that each command was sent. Arming is retried briefly while the bridge</span>
+<span class="sd">        still reports the controller is not in GUIDED, and stops at the first other refusal.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">_work</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">            </span><span class="sd">&quot;&quot;&quot;Run set_guided, then arm with retries, and report the last result.&quot;&quot;&quot;</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_guided_cli</span><span class="p">,</span> <span class="s1">&#39;set GUIDED&#39;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+                <span class="n">on_done</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ARM_RETRY_LIMIT</span><span class="p">):</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">ARM_RETRY_PERIOD_S</span><span class="p">)</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_arm_cli</span><span class="p">,</span> <span class="s1">&#39;arm&#39;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">success</span> <span class="ow">or</span> <span class="n">NOT_GUIDED_YET</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">message</span><span class="p">:</span>
+                    <span class="k">break</span>
+            <span class="n">on_done</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+
+        <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_work</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="DriveDomainService.disarm">
+<a class="viewcode-back" href="../../../_autosummary/devkit_ui.domain_services.drive_domain_service.html#devkit_ui.domain_services.drive_domain_service.DriveDomainService.disarm">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">disarm</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">on_done</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">FcResult</span><span class="p">],</span> <span class="kc">None</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Request a disarm on a worker thread; report the outcome through on_done.&quot;&quot;&quot;</span>
+        <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span>
+            <span class="n">target</span><span class="o">=</span><span class="k">lambda</span><span class="p">:</span> <span class="n">on_done</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_call</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_disarm_cli</span><span class="p">,</span> <span class="s1">&#39;disarm&#39;</span><span class="p">)),</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
 </div>
 
 </pre></div>

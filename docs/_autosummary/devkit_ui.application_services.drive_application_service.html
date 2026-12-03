@@ -785,6 +785,24 @@ encapsulated within DriveDomainService.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="devkit_ui.application_services.drive_application_service.DriveApplicationService.arm">
+<span class="sig-name descname"><span class="pre">arm</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/devkit_ui/application_services/drive_application_service.html#DriveApplicationService.arm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.application_services.drive_application_service.DriveApplicationService.arm" title="Link to this definition"></a></dt>
+<dd><p>Request GUIDED then arm; the outcome appears in fc_status.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="devkit_ui.application_services.drive_application_service.DriveApplicationService.disarm">
+<span class="sig-name descname"><span class="pre">disarm</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/devkit_ui/application_services/drive_application_service.html#DriveApplicationService.disarm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.application_services.drive_application_service.DriveApplicationService.disarm" title="Link to this definition"></a></dt>
+<dd><p>Request a disarm; the outcome appears in fc_status.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="devkit_ui.application_services.drive_application_service.DriveApplicationService.fc_status">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fc_status</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#devkit_ui.application_services.drive_application_service.DriveApplicationService.fc_status" title="Link to this definition"></a></dt>
+<dd><p>Return the outcome of the last arm or disarm request, empty before any.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="devkit_ui.application_services.drive_application_service.DriveApplicationService.move_joystick">
 <span class="sig-name descname"><span class="pre">move_joystick</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/devkit_ui/application_services/drive_application_service.html#DriveApplicationService.move_joystick"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.application_services.drive_application_service.DriveApplicationService.move_joystick" title="Link to this definition"></a></dt>
 <dd><p>Publish forward speed x (m/s) and negated turn y (rad/s).</p>

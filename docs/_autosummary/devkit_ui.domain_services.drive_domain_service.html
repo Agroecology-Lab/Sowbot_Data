@@ -768,6 +768,9 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#devkit_ui.domain_services.drive_domain_service.DriveDomainService" title="devkit_ui.domain_services.drive_domain_service.DriveDomainService"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DriveDomainService</span></code></a>(ros)</p></td>
 <td><p>Publish cmd_vel and the soft estop request, and report the driver's acknowledgement.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#devkit_ui.domain_services.drive_domain_service.FcResult" title="devkit_ui.domain_services.drive_domain_service.FcResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FcResult</span></code></a>(success, message)</p></td>
+<td><p>Outcome of a flight controller command sent through the MAVLink bridge services.</p></td>
+</tr>
 </tbody>
 </table>
 <dl class="py class">
@@ -775,11 +778,26 @@
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">devkit_ui.domain_services.drive_domain_service.</span></span><span class="sig-name descname"><span class="pre">DriveDomainService</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ros</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="devkit_ui.ros_gateway.html#devkit_ui.ros_gateway.RosGateway" title="devkit_ui.ros_gateway.RosGateway"><span class="pre">RosGateway</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/devkit_ui/domain_services/drive_domain_service.html#DriveDomainService"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.domain_services.drive_domain_service.DriveDomainService" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Publish cmd_vel and the soft estop request, and report the driver’s acknowledgement.</p>
-<p>estop/soft is the request; estop/soft/state is the state the driver confirms after applying it.</p>
+<p>estop/soft is the request; estop/soft/state is the state the driver confirms after applying it.
+Arm and disarm go to the MAVLink bridge services /fc/set_guided, /fc/arm and /fc/disarm.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="devkit_ui.domain_services.drive_domain_service.DriveDomainService.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ros</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="devkit_ui.ros_gateway.html#devkit_ui.ros_gateway.RosGateway" title="devkit_ui.ros_gateway.RosGateway"><span class="pre">RosGateway</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/devkit_ui/domain_services/drive_domain_service.html#DriveDomainService.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.domain_services.drive_domain_service.DriveDomainService.__init__" title="Link to this definition"></a></dt>
 <dd><p>Create the velocity and soft estop publishers through the ROS gateway.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="devkit_ui.domain_services.drive_domain_service.DriveDomainService.arm">
+<span class="sig-name descname"><span class="pre">arm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">on_done</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#devkit_ui.domain_services.drive_domain_service.FcResult" title="devkit_ui.domain_services.drive_domain_service.FcResult"><span class="pre">FcResult</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/devkit_ui/domain_services/drive_domain_service.html#DriveDomainService.arm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.domain_services.drive_domain_service.DriveDomainService.arm" title="Link to this definition"></a></dt>
+<dd><p>Select GUIDED, then arm, on a worker thread; report the outcome through on_done.</p>
+<p>The bridge only confirms that each command was sent. Arming is retried briefly while the bridge
+still reports the controller is not in GUIDED, and stops at the first other refusal.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="devkit_ui.domain_services.drive_domain_service.DriveDomainService.disarm">
+<span class="sig-name descname"><span class="pre">disarm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">on_done</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#devkit_ui.domain_services.drive_domain_service.FcResult" title="devkit_ui.domain_services.drive_domain_service.FcResult"><span class="pre">FcResult</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../_modules/devkit_ui/domain_services/drive_domain_service.html#DriveDomainService.disarm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.domain_services.drive_domain_service.DriveDomainService.disarm" title="Link to this definition"></a></dt>
+<dd><p>Request a disarm on a worker thread; report the outcome through on_done.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -809,6 +827,23 @@
 <dd><p>Publish the request for the opposite of current and return the requested state.</p>
 <p>The request is not confirmation: the confirmed state arrives through the callbacks.</p>
 </dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="devkit_ui.domain_services.drive_domain_service.FcResult">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">devkit_ui.domain_services.drive_domain_service.</span></span><span class="sig-name descname"><span class="pre">FcResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">success</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/devkit_ui/domain_services/drive_domain_service.html#FcResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#devkit_ui.domain_services.drive_domain_service.FcResult" title="Link to this definition"></a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Outcome of a flight controller command sent through the MAVLink bridge services.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="devkit_ui.domain_services.drive_domain_service.FcResult.message">
+<span class="sig-name descname"><span class="pre">message</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#devkit_ui.domain_services.drive_domain_service.FcResult.message" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="devkit_ui.domain_services.drive_domain_service.FcResult.success">
+<span class="sig-name descname"><span class="pre">success</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#devkit_ui.domain_services.drive_domain_service.FcResult.success" title="Link to this definition"></a></dt>
+<dd></dd></dl>
 
 </dd></dl>
 
