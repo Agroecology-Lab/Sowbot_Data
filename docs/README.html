@@ -54,6 +54,12 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="#critical-safety-warning">⚠️ CRITICAL SAFETY WARNING:</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#health-warning">Health Warning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#architecture">Architecture</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#flight-controller">Flight controller</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#limbic-sbc-navigation">Limbic SBC (navigation)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#neo-sbc-perception">Neo SBC (perception)</a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#quick-start">Quick Start</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#supported-sbc-configuration">Supported SBC configuration</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#install-dependencies">0. Install dependencies</a><ul>
@@ -81,18 +87,6 @@
 <li class="toctree-l4"><a class="reference internal" href="#after-running-tools-login-sh">After running ./tools/login.sh</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#sketch-of-mvp-2026-architecture">Sketch of MVP 2026 architecture</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#the-flight-controller-rt-microcontroller">1. The Flight Controller (RT Microcontroller)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#the-limbic-system-executive">2. The Limbic System (Executive)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#the-neo-perception">3. The Neo (Perception)</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#sketch-of-possible-eventual-2027-architecture">Sketch of possible eventual ~2027 architecture</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#the-real-time-controller-hardware-abstraction">1. The Real-Time Controller (Hardware Abstraction)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id2">2. The Limbic System (Executive)</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id3">3. The Neo (Perception)</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#licenses-papers">Licenses &amp; papers</a></li>
@@ -768,60 +762,12 @@
 <!-- Code Coverage -->
 <p><a class="reference external" href="https://codecov.io/gh/Agroecology-Lab/Sowbot/branch/caatinga-dev"><img alt="Codecov" src="https://codecov.io/gh/Agroecology-Lab/Sowbot/branch/caatinga-dev/graph/badge.svg" /></a></p>
 <p>An open-source, containerised ROS2 Jazzy stack for autonomous agricultural robotics.
-This repository provides the drivers and orchestration for the Sowbot platform, featuring RTK-GNSS localisation and STM32-based hardware control.</p>
+This repository provides the drivers and orchestration for the Sowbot platform, with dual u-blox F9P RTK-GNSS and ArduPilot Rover on an STM32H7 flight controller.</p>
 <p><a class="reference internal" href="#quick-start">Quick start</a></p>
 <p><a class="reference external" href="https://agroecology-lab.github.io/Sowbot_Data/python_api.html">Docs</a></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">+---------------------------------------------------------+</span>
-<span class="o">|</span>                <span class="n">ROS</span> <span class="mi">2</span> <span class="n">DUAL</span> <span class="n">SBC</span> <span class="n">Open</span> <span class="n">Core</span>                 <span class="o">|</span>
-<span class="o">|</span> <span class="o">+----------------------+</span>     <span class="o">+----------------------+</span>   <span class="o">|</span>
-<span class="o">|</span> <span class="o">|</span>       <span class="n">NEO</span> <span class="n">SBC</span>        <span class="o">|</span> <span class="n">Gig</span> <span class="o">|</span>      <span class="n">LIMBIC</span> <span class="n">SBC</span>      <span class="o">|</span>   <span class="o">|</span>
-<span class="o">|</span> <span class="o">|</span> <span class="o">-</span> <span class="n">Camera</span> <span class="n">Streams</span>     <span class="o">|</span> <span class="n">Eth</span> <span class="o">|</span> <span class="o">-</span> <span class="n">NiceGUI</span> <span class="n">Dashboard</span>  <span class="o">|</span>   <span class="o">|</span>
-<span class="o">|</span> <span class="o">|</span>   <span class="p">(</span><span class="n">YOLO</span> <span class="o">/</span> <span class="n">ExG</span><span class="p">)</span>       <span class="o">|&lt;===&gt;|</span> <span class="o">-</span> <span class="n">Nav2</span><span class="o">/</span><span class="n">LCAS</span> <span class="n">TopoNav</span>  <span class="o">|</span>   <span class="o">|</span>
-<span class="o">|</span> <span class="o">|</span> <span class="o">-</span> <span class="n">Visual</span> <span class="n">Servoing</span>    <span class="o">|</span>     <span class="o">|</span> <span class="o">-</span> <span class="n">FusionCore</span> <span class="n">UKF</span>     <span class="o">|</span>   <span class="o">|</span>
-<span class="o">|</span> <span class="o">|</span> <span class="o">-</span> <span class="n">Crop</span> <span class="n">Processing</span>    <span class="o">|</span>     <span class="o">|</span> <span class="o">-</span> <span class="n">devkit_mavlink</span>     <span class="o">|</span>   <span class="o">|</span>
-<span class="o">|</span> <span class="o">|</span> <span class="o">-</span> <span class="n">High</span><span class="o">-</span><span class="n">Throughput</span>    <span class="o">|</span>     <span class="o">|</span>                      <span class="o">|</span>   <span class="o">|</span>
-<span class="o">|</span> <span class="o">|</span>   <span class="n">Perception</span>         <span class="o">|</span>     <span class="o">|</span>                      <span class="o">|</span>   <span class="o">|</span>
-<span class="o">|</span> <span class="o">+----------------------+</span>     <span class="o">+----------------------+</span>   <span class="o">|</span>
-<span class="o">+---------------------------</span><span class="n">v</span><span class="o">-----------------------------+</span>
-                            <span class="o">|</span>
-                    <span class="n">Serial</span> <span class="n">MAVLink</span> <span class="p">(</span><span class="n">UART</span><span class="p">)</span>
-                            <span class="o">|</span>
-<span class="o">+---------------------------</span><span class="n">v</span><span class="o">-----------------------------+</span>
-<span class="o">|</span>               <span class="n">ARDUPILOT</span> <span class="n">FLIGHT</span> <span class="n">CONTROLLER</span>               <span class="o">|</span>
-<span class="o">|</span>    <span class="n">LEVIA</span><span class="o">-</span><span class="n">H7</span> <span class="n">running</span> <span class="n">ArduRover</span><span class="p">,</span> <span class="n">GUIDED</span> <span class="n">mode</span> <span class="p">(</span><span class="n">bring</span><span class="o">-</span><span class="n">up</span><span class="p">)</span>   <span class="o">|</span>
-<span class="o">|</span>    <span class="n">SUPERVISORY</span><span class="p">:</span> <span class="ow">not</span> <span class="n">the</span> <span class="n">rated</span> <span class="n">stop</span> <span class="n">function</span>             <span class="o">|</span>
-<span class="o">|---------------------------------------------------------|</span>
-<span class="o">|</span> <span class="o">-</span> <span class="n">Motion</span> <span class="n">execution</span>       <span class="o">-</span> <span class="n">EKF3</span><span class="p">,</span> <span class="n">sole</span> <span class="n">estimator</span>        <span class="o">|</span>
-<span class="o">|</span> <span class="o">-</span> <span class="n">Geofence</span> <span class="p">(</span><span class="n">GUIDED</span><span class="p">)</span>         <span class="p">(</span><span class="n">FusionCore</span><span class="p">:</span> <span class="ow">not</span> <span class="n">run</span><span class="p">)</span>      <span class="o">|</span>
-<span class="o">|</span> <span class="o">-</span> <span class="n">Failsafes</span><span class="p">:</span> <span class="n">GCS</span><span class="o">/</span><span class="n">GPS</span>     <span class="o">-</span> <span class="n">Arming</span> <span class="n">state</span> <span class="n">machine</span>         <span class="o">|</span>
-<span class="o">|</span>   <span class="n">loss</span><span class="p">,</span> <span class="n">EKF</span> <span class="n">variance</span>     <span class="o">-</span> <span class="n">Pre</span><span class="o">-</span><span class="n">arm</span> <span class="n">checks</span>               <span class="o">|</span>
-<span class="o">|</span> <span class="o">-</span> <span class="n">Dual</span> <span class="n">F9P</span> <span class="n">RTK</span> <span class="p">(</span><span class="n">UART</span><span class="p">)</span>                                   <span class="o">|</span>
-<span class="o">+---------------------------+-----------------------------+</span>
-                            <span class="o">|</span>
-             <span class="n">DroneCAN</span> <span class="o">&amp;</span> <span class="n">SimpleCan</span> <span class="p">(</span><span class="n">Lua</span><span class="p">)</span><span class="o">/</span> <span class="n">CAN</span> <span class="n">bus</span>
-                            <span class="o">|</span>
-<span class="o">+---------------------------</span><span class="n">v</span><span class="o">-----------------------------+</span>
-<span class="o">|</span>         <span class="n">MOTOR</span> <span class="n">CONTROLLERS</span> <span class="p">(</span><span class="mi">48</span><span class="n">V</span> <span class="n">traction</span><span class="p">)</span>               <span class="o">|</span>
-<span class="o">|---------------------------------------------------------|</span>
-<span class="o">|</span> <span class="n">Differential</span><span class="o">-</span><span class="n">drive</span> <span class="n">tracked</span> <span class="n">platform</span>                     <span class="o">|</span>
-<span class="o">|</span> <span class="n">Traction</span> <span class="n">power</span> <span class="n">passes</span> <span class="n">through</span> <span class="n">the</span> <span class="n">SW180</span> <span class="n">contactors</span>      <span class="o">|</span>
-<span class="o">|</span> <span class="n">of</span> <span class="n">the</span> <span class="n">hardwired</span> <span class="n">safety</span> <span class="n">loop</span> <span class="n">below</span>                      <span class="o">|</span>
-<span class="o">+---------------------------------------------------------+</span>
-
-<span class="o">+---------------------------------------------------------+</span>
-<span class="o">|</span>     <span class="n">HARDWIRED</span> <span class="mi">24</span><span class="n">V</span> <span class="n">SAFETY</span> <span class="n">LOOP</span> <span class="p">(</span><span class="n">rated</span> <span class="n">stop</span> <span class="n">function</span><span class="p">)</span>     <span class="o">|</span>
-<span class="o">|</span> <span class="n">E</span><span class="o">-</span><span class="n">stops</span><span class="p">,</span> <span class="n">bumpers</span><span class="p">,</span> <span class="n">Inxpect</span> <span class="n">radar</span> <span class="o">+</span> <span class="n">C203A</span> <span class="o">-&gt;</span> <span class="mi">2</span><span class="n">x</span> <span class="n">SW180</span>     <span class="o">|</span>
-<span class="o">|</span> <span class="ow">in</span> <span class="n">series</span> <span class="n">on</span> <span class="n">the</span> <span class="mi">48</span><span class="n">V</span> <span class="n">bus</span><span class="o">.</span> <span class="n">Independent</span> <span class="n">of</span> <span class="n">ROS</span><span class="p">,</span>           <span class="o">|</span>
-<span class="o">|</span> <span class="n">ArduPilot</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">SBCs</span><span class="o">.</span>                                 <span class="o">|</span>
-<span class="o">+---------------------------------------------------------+</span>
-</pre></div>
-</div>
-<p><a class="reference external" href="https://github.com/Agroecology-Lab/Sowbot/blob/caatinga-dev/docs/images/ui/architecture.md">Full architectural diagram</a></p>
-<p>LLM Generated diagram:</p>
-<p><a class="reference external" href="https://gitdiagram.com/agroecology-lab/sowbot?utm_source=readme&amp;utm_medium=picture"><img alt="Alternate LLM generated architectural diagram" src="https://gitdiagram.com/agroecology-lab/feldfreund_devkit_ros/diagram.png" /></a></p>
 <p>Reference open hardware stack(s) under development at <a class="reference external" href="https://sowbot.co.uk/hardware">Sowbot.co.uk</a> Contact: <a class="reference external" href="https://sowbot.co.uk/contact/">sowbot.co.uk/contact</a></p>
 <p>Development is led by the <a href="https://agroecologylab.org.uk" target="_blank">Agroecology Lab</a> building on the core developed by <a href="https://zauberzeug.com/" target="_blank">Zauberzeug</a>.</p>
-<p>We have a <a class="reference external" href="https://agroecology-lab.github.io/Sowbot/">Online version of swath planner</a></p>
+<p>Try the <a class="reference external" href="https://agroecology-lab.github.io/Sowbot/">swath planner online</a>.</p>
 <p><strong>Collaborators welcome.</strong>
 See <a class="reference internal" href="#CONTRIBUTING.md"><span class="xref myst">CONTRIBUTING.md</span></a>.</p>
 <p><strong>Milestone — multi-row mission following validated in Gazebo:</strong></p>
@@ -937,8 +883,8 @@ The progression from bench to supervised rows, with exit criteria for each step,
 <section id="collaboration">
 <h3>Collaboration<a class="headerlink" href="#collaboration" title="Link to this heading"></a></h3>
 <p>This project is built on and aims to maintain upstream compatibility with <a class="reference external" href="https://github.com/zauberzeug/feldfreund_devkit_ros">zauberzeug/feldfreund_devkit_ros</a>.</p>
-<p>High Level navigation is developed from the work of <a class="reference external" href="https://lcas.lincoln.ac.uk">Lincoln Centre for Autonomous Systems (LCAS)</a> as part of the <a class="reference external" href="https://agri-opencore.org">Agri-OpenCore</a> open ROS 2 ecosystem for agricultural robotic</p>
-<p>Simulation configuration is partially derived from work by <a class="reference external" href="https://github.com/joaodemouragy-hash/caatingarobotics">caatingarobotics</a>,</p>
+<p>High Level navigation is developed from the work of <a class="reference external" href="https://lcas.lincoln.ac.uk">Lincoln Centre for Autonomous Systems (LCAS)</a> as part of the <a class="reference external" href="https://agri-opencore.org">Agri-OpenCore</a> open ROS 2 ecosystem for agricultural robotics.</p>
+<p>Simulation configuration is partially derived from work by <a class="reference external" href="https://github.com/joaodemouragy-hash/caatingarobotics">caatingarobotics</a>.</p>
 </section>
 </section>
 </section>
@@ -973,6 +919,85 @@ consequential damages.</p></li>
 We’ve done our best to mitigate this.
 If you are allergic to slop, please help us refactor.</p>
 </section>
+<section id="architecture">
+<h2>Architecture<a class="headerlink" href="#architecture" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">+---------------------------------------------------------+</span>
+<span class="o">|</span>                <span class="n">ROS</span> <span class="mi">2</span> <span class="n">DUAL</span> <span class="n">SBC</span> <span class="n">Open</span> <span class="n">Core</span>                 <span class="o">|</span>
+<span class="o">|</span> <span class="o">+----------------------+</span>     <span class="o">+----------------------+</span>   <span class="o">|</span>
+<span class="o">|</span> <span class="o">|</span>       <span class="n">NEO</span> <span class="n">SBC</span>        <span class="o">|</span> <span class="n">Gig</span> <span class="o">|</span>      <span class="n">LIMBIC</span> <span class="n">SBC</span>      <span class="o">|</span>   <span class="o">|</span>
+<span class="o">|</span> <span class="o">|</span> <span class="o">-</span> <span class="n">Camera</span> <span class="n">Streams</span>     <span class="o">|</span> <span class="n">Eth</span> <span class="o">|</span> <span class="o">-</span> <span class="n">NiceGUI</span> <span class="n">Dashboard</span>  <span class="o">|</span>   <span class="o">|</span>
+<span class="o">|</span> <span class="o">|</span>   <span class="p">(</span><span class="n">YOLO</span> <span class="o">/</span> <span class="n">ExG</span><span class="p">)</span>       <span class="o">|&lt;===&gt;|</span> <span class="o">-</span> <span class="n">Nav2</span><span class="o">/</span><span class="n">LCAS</span> <span class="n">TopoNav</span>  <span class="o">|</span>   <span class="o">|</span>
+<span class="o">|</span> <span class="o">|</span> <span class="o">-</span> <span class="n">Visual</span> <span class="n">Servoing</span>    <span class="o">|</span>     <span class="o">|</span> <span class="o">-</span> <span class="n">devkit_mavlink</span>     <span class="o">|</span>   <span class="o">|</span>
+<span class="o">|</span> <span class="o">|</span> <span class="o">-</span> <span class="n">Crop</span> <span class="n">Processing</span>    <span class="o">|</span>     <span class="o">|</span>                      <span class="o">|</span>   <span class="o">|</span>
+<span class="o">|</span> <span class="o">|</span> <span class="o">-</span> <span class="n">High</span><span class="o">-</span><span class="n">Throughput</span>    <span class="o">|</span>     <span class="o">|</span>                      <span class="o">|</span>   <span class="o">|</span>
+<span class="o">|</span> <span class="o">|</span>   <span class="n">Perception</span>         <span class="o">|</span>     <span class="o">|</span>                      <span class="o">|</span>   <span class="o">|</span>
+<span class="o">|</span> <span class="o">+----------------------+</span>     <span class="o">+----------------------+</span>   <span class="o">|</span>
+<span class="o">+---------------------------</span><span class="n">v</span><span class="o">-----------------------------+</span>
+                            <span class="o">|</span>
+                    <span class="n">Serial</span> <span class="n">MAVLink</span> <span class="p">(</span><span class="n">UART</span><span class="p">)</span>
+                            <span class="o">|</span>
+<span class="o">+---------------------------</span><span class="n">v</span><span class="o">-----------------------------+</span>
+<span class="o">|</span>               <span class="n">ARDUPILOT</span> <span class="n">FLIGHT</span> <span class="n">CONTROLLER</span>               <span class="o">|</span>
+<span class="o">|</span>    <span class="n">LEVIA</span><span class="o">-</span><span class="n">H7</span> <span class="n">running</span> <span class="n">ArduRover</span><span class="p">,</span> <span class="n">GUIDED</span> <span class="n">mode</span> <span class="p">(</span><span class="n">bring</span><span class="o">-</span><span class="n">up</span><span class="p">)</span>   <span class="o">|</span>
+<span class="o">|</span>    <span class="n">SUPERVISORY</span><span class="p">:</span> <span class="ow">not</span> <span class="n">the</span> <span class="n">rated</span> <span class="n">stop</span> <span class="n">function</span>             <span class="o">|</span>
+<span class="o">|---------------------------------------------------------|</span>
+<span class="o">|</span> <span class="o">-</span> <span class="n">Motion</span> <span class="n">execution</span>       <span class="o">-</span> <span class="n">EKF3</span> <span class="n">state</span> <span class="n">estimation</span>        <span class="o">|</span>
+<span class="o">|</span> <span class="o">-</span> <span class="n">Geofence</span> <span class="p">(</span><span class="n">GUIDED</span><span class="p">)</span>      <span class="o">-</span> <span class="n">Dual</span> <span class="n">F9P</span> <span class="n">RTK</span> <span class="p">(</span><span class="n">UART</span><span class="p">)</span>          <span class="o">|</span>
+<span class="o">|</span> <span class="o">-</span> <span class="n">Failsafes</span><span class="p">:</span> <span class="n">GCS</span><span class="o">/</span><span class="n">GPS</span>     <span class="o">-</span> <span class="n">Arming</span> <span class="n">state</span> <span class="n">machine</span>         <span class="o">|</span>
+<span class="o">|</span>   <span class="n">loss</span><span class="p">,</span> <span class="n">EKF</span> <span class="n">variance</span>     <span class="o">-</span> <span class="n">Pre</span><span class="o">-</span><span class="n">arm</span> <span class="n">checks</span>               <span class="o">|</span>
+<span class="o">+---------------------------+-----------------------------+</span>
+                            <span class="o">|</span>
+             <span class="n">DroneCAN</span> <span class="o">&amp;</span> <span class="n">SimpleCan</span> <span class="p">(</span><span class="n">Lua</span><span class="p">)</span><span class="o">/</span> <span class="n">CAN</span> <span class="n">bus</span>
+                            <span class="o">|</span>
+<span class="o">+---------------------------</span><span class="n">v</span><span class="o">-----------------------------+</span>
+<span class="o">|</span>         <span class="n">MOTOR</span> <span class="n">CONTROLLERS</span> <span class="p">(</span><span class="mi">48</span><span class="n">V</span> <span class="n">traction</span><span class="p">)</span>               <span class="o">|</span>
+<span class="o">|---------------------------------------------------------|</span>
+<span class="o">|</span> <span class="n">Differential</span><span class="o">-</span><span class="n">drive</span> <span class="n">tracked</span> <span class="n">platform</span>                     <span class="o">|</span>
+<span class="o">|</span> <span class="n">Traction</span> <span class="n">power</span> <span class="n">passes</span> <span class="n">through</span> <span class="n">the</span> <span class="n">SW180</span> <span class="n">contactors</span>      <span class="o">|</span>
+<span class="o">|</span> <span class="n">of</span> <span class="n">the</span> <span class="n">hardwired</span> <span class="n">safety</span> <span class="n">loop</span> <span class="n">below</span>                      <span class="o">|</span>
+<span class="o">+---------------------------------------------------------+</span>
+
+<span class="o">+---------------------------------------------------------+</span>
+<span class="o">|</span>     <span class="n">HARDWIRED</span> <span class="mi">24</span><span class="n">V</span> <span class="n">SAFETY</span> <span class="n">LOOP</span> <span class="p">(</span><span class="n">rated</span> <span class="n">stop</span> <span class="n">function</span><span class="p">)</span>     <span class="o">|</span>
+<span class="o">|</span> <span class="n">E</span><span class="o">-</span><span class="n">stops</span><span class="p">,</span> <span class="n">bumpers</span><span class="p">,</span> <span class="n">Inxpect</span> <span class="n">radar</span> <span class="o">+</span> <span class="n">C203A</span> <span class="o">-&gt;</span> <span class="mi">2</span><span class="n">x</span> <span class="n">SW180</span>     <span class="o">|</span>
+<span class="o">|</span> <span class="ow">in</span> <span class="n">series</span> <span class="n">on</span> <span class="n">the</span> <span class="mi">48</span><span class="n">V</span> <span class="n">bus</span><span class="o">.</span> <span class="n">Independent</span> <span class="n">of</span> <span class="n">ROS</span><span class="p">,</span>           <span class="o">|</span>
+<span class="o">|</span> <span class="n">ArduPilot</span> <span class="ow">and</span> <span class="n">the</span> <span class="n">SBCs</span><span class="o">.</span>                                 <span class="o">|</span>
+<span class="o">+---------------------------------------------------------+</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="#docs/images/ui/architecture.md"><span class="xref myst">UI architecture</span></a></p>
+<section id="flight-controller">
+<h3>Flight controller<a class="headerlink" href="#flight-controller" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Hardware:</strong> <a class="reference external" href="https://github.com/piecol/LEVIA-H7">LEVIA-H7</a> (STM32H743). Unvalidated, in bring-up.</p></li>
+<li><p><strong>Software:</strong> ArduPilot Rover, GUIDED mode.</p></li>
+<li><p><strong>Role:</strong> State estimation (EKF3), motion execution and supervisory failsafes (geofence, GCS/GPS loss, EKF variance).</p></li>
+<li><p><strong>GNSS:</strong> Two u-blox F9Ps on UART, giving RTK position and moving-baseline heading.</p></li>
+<li><p><strong>I/O:</strong> MAVLink serial to the Limbic SBC via <code class="docutils literal notranslate"><span class="pre">devkit_mavlink_bridge</span></code>; CAN to the motor controllers (driver choice open).</p></li>
+<li><p><strong>Not the rated stop function.</strong>
+Stopping on a bumper, radar or E-stop is done by the hardwired 24V loop, independent of this controller (see <a class="reference internal" href="#safety_roadmap.md"><span class="xref myst">safety_roadmap.md</span></a>).</p></li>
+</ul>
+</section>
+<section id="limbic-sbc-navigation">
+<h3>Limbic SBC (navigation)<a class="headerlink" href="#limbic-sbc-navigation" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Hardware:</strong> Avaota A1 (Allwinner T527).</p></li>
+<li><p><strong>Software:</strong> ROS 2 Jazzy and <code class="docutils literal notranslate"><span class="pre">topological_navigation</span></code> (<code class="docutils literal notranslate"><span class="pre">main</span></code>).</p></li>
+<li><p><strong>Function:</strong> Runs Nav2-based topological navigation, <code class="docutils literal notranslate"><span class="pre">NavigateToPose</span></code> actions and Action on Condition (AOC) logic.
+Turns graph goals into velocity commands for the flight controller.</p></li>
+</ul>
+</section>
+<section id="neo-sbc-perception">
+<h3>Neo SBC (perception)<a class="headerlink" href="#neo-sbc-perception" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p><strong>Hardware:</strong> Avaota A1 (Allwinner T527 with NPU).</p></li>
+<li><p><strong>Software:</strong> Dockerised ROS 2 Jazzy.</p></li>
+<li><p><strong>Function:</strong> NPU-accelerated inference (YOLO, object tracking).</p></li>
+<li><p><strong>Connectivity:</strong> Gigabit Ethernet to the Limbic SBC, using Zenoh (<code class="docutils literal notranslate"><span class="pre">rmw_zenoh_cpp</span></code>) to publish environment states and conditions.</p></li>
+</ul>
+<p>The older ESP32 and Lizard controller is kept for existing hardware only, with no new features (see <a class="reference internal" href="#docs/lizard-firmware-setup.md"><span class="xref myst">docs/lizard-firmware-setup.md</span></a>).</p>
+</section>
+</section>
 <section id="quick-start">
 <h2>Quick Start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
 <section id="supported-sbc-configuration">
@@ -991,7 +1016,6 @@ If you are allergic to slop, please help us refactor.</p>
 <li><p><a class="reference external" href="https://docs.docker.com/engine/install/debian/#install-using-the-repository">Docker</a></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">python3-serial</span> <span class="pre">setserial</span> <span class="pre">v4l-utils</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">install</span> <span class="pre">-y</span> <span class="pre">pipx</span> <span class="pre">&amp;&amp;</span> <span class="pre">pipx</span> <span class="pre">install</span> <span class="pre">'glances[web]'</span> <span class="pre">&amp;&amp;</span> <span class="pre">pipx</span> <span class="pre">ensurepath</span> <span class="pre">&amp;&amp;</span> <span class="pre">(nohup</span> <span class="pre">~/.local/bin/glances</span> <span class="pre">-w</span> <span class="pre">--bind</span> <span class="pre">127.0.0.1</span> <span class="pre">&gt;</span> <span class="pre">/tmp/glances.log</span> <span class="pre">2&gt;&amp;1</span> <span class="pre">&lt;</span> <span class="pre">/dev/null</span> <span class="pre">&amp;)</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">apt</span> <span class="pre">install</span> <span class="pre">pip</span> <span class="pre">&amp;</span> <span class="pre">pip</span> <span class="pre">install</span> <span class="pre">MAVProxy</span> <span class="pre">--break-system-packages</span></code></p></li>
 </ul>
 </section>
 <section id="mac">
@@ -1037,18 +1061,20 @@ Without it, anyone on the robot’s network can drive it.
 Basic auth is not encrypted, so also keep the robot’s Wi-Fi private.
 The container runs privileged on the host network.</p>
 <p><strong>For NTRIP</strong></p>
-<div class="highlight-cd notranslate"><div class="highlight"><pre><span></span>cp ntrip_secrets.yaml.template ntrip_secrets.yaml
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>src/devkit_bringup/config
+cp<span class="w"> </span>ntrip_secrets.yaml.template<span class="w"> </span>ntrip_secrets.yaml
 </pre></div>
 </div>
 <p>Edit the secrets if not using <a class="reference external" href="https://www.centipede-rtk.org/the-centipede-rtk-network">Centipede</a></p>
 <p><strong>For Mavproxy</strong></p>
-<div class="highlight-apt notranslate"><div class="highlight"><pre><span></span>pip install MAVProxy --break-system-packages
-mavproxy.py --master=/dev/serial/by-id/usb-ArduPilot_NxtPX4v2_EMM_21002A001951333532343434-if00
-watch GPS_RAW_INT
-watch GPS2_RAW
-status EKF_STATUS_REPORT
-param show GPS*
-param show SERIAL*
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>python3-pip
+pip<span class="w"> </span>install<span class="w"> </span>MAVProxy<span class="w"> </span>--break-system-packages
+mavproxy.py<span class="w"> </span>--master<span class="o">=</span>/dev/serial/by-id/usb-ArduPilot_&lt;your-board&gt;-if00
+watch<span class="w"> </span>GPS_RAW_INT
+watch<span class="w"> </span>GPS2_RAW
+status<span class="w"> </span>EKF_STATUS_REPORT
+param<span class="w"> </span>show<span class="w"> </span>GPS*
+param<span class="w"> </span>show<span class="w"> </span>SERIAL*
 </pre></div>
 </div>
 <section id="id1">
@@ -1211,114 +1237,6 @@ For mouse-wheel scrolling instead, add <code class="docutils literal notranslate
 </section>
 </section>
 </section>
-<section id="sketch-of-mvp-2026-architecture">
-<h2>Sketch of MVP 2026 architecture<a class="headerlink" href="#sketch-of-mvp-2026-architecture" title="Link to this heading"></a></h2>
-<section id="the-flight-controller-rt-microcontroller">
-<span id="1-the-flight-controller-rt-microcontroller"></span><h3>1. The Flight Controller (RT Microcontroller)<a class="headerlink" href="#the-flight-controller-rt-microcontroller" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p><strong>Hardware:</strong> <a class="reference external" href="https://github.com/piecol/LEVIA-H7">LEVIA-H7</a> (STM32H743).
-Unvalidated, in bring-up.</p></li>
-<li><p><strong>Software:</strong> ArduPilot Rover, GUIDED mode.</p></li>
-<li><p><strong>Role:</strong> Motion execution and supervisory failsafes (geofence, GCS/GPS loss, EKF variance).</p></li>
-<li><p><strong>I/O:</strong> MAVLink serial from the Limbic SBC via <code class="docutils literal notranslate"><span class="pre">devkit_mavlink_bridge</span></code>; CAN for motor drivers (driver choice open).</p></li>
-<li><p><strong>Not the rated stop function.</strong>
-Stopping on a bumper, radar or E-stop is done by the hardwired 24V loop, independent of this controller (see <a class="reference internal" href="#safety_roadmap.md"><span class="xref myst">safety_roadmap.md</span></a>).</p></li>
-<li><p><strong>Legacy:</strong> ESP32 + Lizard DSL (3.3V UART via the <code class="docutils literal notranslate"><span class="pre">teleop_lizard</span></code> bridge, see <a class="reference internal" href="#docs/lizard-firmware-setup.md"><span class="xref myst">docs/lizard-firmware-setup.md</span></a>).
-Kept for existing hardware, no new features.</p></li>
-</ul>
-</section>
-<section id="the-limbic-system-executive">
-<span id="2-the-limbic-system-executive"></span><h3>2. The Limbic System (Executive)<a class="headerlink" href="#the-limbic-system-executive" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p><strong>Hardware:</strong> Avaota A1 #1 (Allwinner T527).</p></li>
-<li><p><strong>Software:</strong> ROS 2 Jazzy + <code class="docutils literal notranslate"><span class="pre">topological_navigation</span></code> (<code class="docutils literal notranslate"><span class="pre">main</span></code>).</p></li>
-<li><p><strong>Role:</strong> Navigation Executive.</p></li>
-<li><p><strong>Function:</strong> Runs the Nav2-based Topological Navigation stack.
-Manages <code class="docutils literal notranslate"><span class="pre">NavigateToPose</span></code> actions and Action on Condition (AOC) logic.</p></li>
-<li><p><strong>I/O:</strong> Connects to u-blox via USB/UART using <code class="docutils literal notranslate"><span class="pre">ublox_dgnss</span></code> node.
-Translates graph goals into velocity commands for the flight controller.</p></li>
-</ul>
-<p><strong>&lt;1GbE interconnect between 2&amp;3&gt;</strong></p>
-</section>
-<section id="the-neo-perception">
-<span id="3-the-neo-perception"></span><h3>3. The Neo (Perception)<a class="headerlink" href="#the-neo-perception" title="Link to this heading"></a></h3>
-<ul>
-<li><p><strong>Hardware:</strong> Avaota A1 #2 (Allwinner T527 + NPU).</p></li>
-<li><p><strong>Software:</strong> Dockerised ROS 2 Jazzy.</p></li>
-<li><p><strong>Role:</strong> Asynchronous Perception.</p></li>
-<li><p><strong>Function:</strong> NPU-accelerated inference (YOLO/Object tracking) and sensor fusion.</p></li>
-<li><p><strong>Connectivity:</strong> Native Zenoh integration via <code class="docutils literal notranslate"><span class="pre">rmw_zenoh_cpp</span></code>.
-Publishes environment states and “Conditions” to the Zenoh network.</p>
-<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>                    |
-</pre></div>
-</div>
-</li>
-</ul>
-</section>
-</section>
-<section id="sketch-of-possible-eventual-2027-architecture">
-<h2>Sketch of possible eventual ~2027 architecture<a class="headerlink" href="#sketch-of-possible-eventual-2027-architecture" title="Link to this heading"></a></h2>
-<p>Research only (TRL 1 to 2 in the roadmap above), not a commitment.
-It would replace ArduPilot on the controller, which is the current path.</p>
-<section id="the-real-time-controller-hardware-abstraction">
-<span id="1-the-real-time-controller-hardware-abstraction"></span><h3>1. The Real-Time Controller (Hardware Abstraction)<a class="headerlink" href="#the-real-time-controller-hardware-abstraction" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p><strong>Hardware:</strong> <a class="reference external" href="https://oshwhub.com/6676a/stm32h745zit6_core">STM32 H7 MCU</a>.</p></li>
-<li><p><strong>Software:</strong> copper-rs.</p></li>
-<li><p><strong>Role:</strong> Hard Real-Time Execution.</p></li>
-<li><p><strong>Function:</strong> Manages motor PID loops and hardware-level safety interlocks.</p></li>
-<li><p><strong>I/O:</strong> Canbus</p></li>
-</ul>
-</section>
-<section id="id2">
-<span id="2-the-limbic-system-executive-1"></span><h3>2. The Limbic System (Executive)<a class="headerlink" href="#id2" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p><strong>Hardware:</strong> Avaota A1 #1 (Allwinner T527).</p></li>
-<li><p><strong>Software:</strong> RT kernel, Buildroot <code class="docutils literal notranslate"><span class="pre">copper-rs</span></code></p></li>
-<li><p><strong>Role:</strong> Deterministic Executive.</p></li>
-<li><p><strong>Function:</strong> UBLOX sensors, Executes Action on Condition (AOC) logic for topological navigation.</p></li>
-<li><p><strong>Data Entry:</strong> Directly consumes Zenoh keys from the Neo board to trigger mission state transitions and motion planning.</p></li>
-</ul>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head text-left"><p>Core(s)</p></th>
-<th class="head text-left"><p>Role</p></th>
-<th class="head text-left"><p>Allocation Strategy</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td class="text-left"><p>Core 0</p></td>
-<td class="text-left"><p>OS / I/O</p></td>
-<td class="text-left"><p>Handles kernel house-keeping, SSH, and the 1GbE driver interrupts.</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>Core 1</p></td>
-<td class="text-left"><p>Zenoh / Neo-link</p></td>
-<td class="text-left"><p>Dedicated to the Zenoh router and serializing incoming “Nice-to-Have” data.</p></td>
-</tr>
-<tr class="row-even"><td class="text-left"><p>Cores 2-6</p></td>
-<td class="text-left"><p>The Pilot (Nav)</p></td>
-<td class="text-left"><p>This is where the RTK EKF, Path Planner, and Task Graph live.</p></td>
-</tr>
-<tr class="row-odd"><td class="text-left"><p>Core 7</p></td>
-<td class="text-left"><p>The Bridge (controller)</p></td>
-<td class="text-left"><p>Dedicated to SocketCAN and the high-frequency heartbeat to the STM32.</p></td>
-</tr>
-</tbody>
-</table>
-<p><strong>&lt;1GbE interconnect between 2&amp;3&gt;</strong></p>
-</section>
-<section id="id3">
-<span id="3-the-neo-perception-1"></span><h3>3. The Neo (Perception)<a class="headerlink" href="#id3" title="Link to this heading"></a></h3>
-<ul class="simple">
-<li><p><strong>Hardware:</strong> Avaota A1 #2 (Allwinner T527 + NPU).</p></li>
-<li><p><strong>Software:</strong> Dockerised ROS 2 Jazzy &amp; Dockerised CV packages</p></li>
-<li><p><strong>Role:</strong> Asynchronous Perception.</p></li>
-<li><p><strong>Function:</strong> NPU-accelerated inference (YOLO/Object tracking) and sensor fusion.</p></li>
-<li><p><strong>Connectivity:</strong> Native Zenoh integration via <code class="docutils literal notranslate"><span class="pre">rmw_zenoh_cpp</span></code>.
-Publishes environment states and “Conditions” to the Zenoh network.</p></li>
-</ul>
-</section>
-</section>
 <section id="licenses-papers">
 <span id="licenses--papers"></span><h2>Licenses &amp; papers<a class="headerlink" href="#licenses-papers" title="Link to this heading"></a></h2>
 </section>
@@ -1385,70 +1303,63 @@ Publishes environment states and “Conditions” to the Zenoh network.</p></li>
 <td><p><a class="reference external" href="https://www.researchgate.net/publication/282752920_Now_or_later_Predicting_and_maximising_success_of_navigation_actions_from_long-term_experience">Fentanes et al., 2015</a></p></td>
 <td><p>High-level planner; derived from the EU STRANDS long-term autonomy project framework</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>fusioncore</strong></p></td>
-<td><p>manankharwar</p></td>
-<td><p>Apache-2.0</p></td>
-<td><p>✅</p></td>
-<td><p><a class="reference external" href="https://arxiv.org/abs/2605.25239">Kharwar, 2026</a></p></td>
-<td><p>GNSS fusion; patched in-build; retain NOTICE if present</p></td>
-</tr>
-<tr class="row-even"><td><p><strong>Forest3D</strong></p></td>
+<tr class="row-odd"><td><p><strong>Forest3D</strong></p></td>
 <td><p>unitsSpaceLab</p></td>
 <td><p>GPL (©UNITS Space Lab)</p></td>
 <td><p>Do not ship in final product</p></td>
 <td><p><a class="reference external" href="https://kbourr.com/#publications">Cottiga,S., Bourr, K., &amp; Seriani, S. (2026)</a></p></td>
 <td><p>Sim-only — 3D forestry /agriculture simulation environment</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>ublox_dgnss</strong></p></td>
+<tr class="row-even"><td><p><strong>ublox_dgnss</strong></p></td>
 <td><p>aussierobots</p></td>
 <td><p>Apache-2.0</p></td>
 <td><p>✅</p></td>
 <td><p><em>None (Hardware Driver)</em></p></td>
 <td><p>GNSS driver</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>sentor</strong></p></td>
+<tr class="row-odd"><td><p><strong>sentor</strong></p></td>
 <td><p>LCAS (fork of francescodelduchetto/sentor)</p></td>
 <td><p>MIT</p></td>
 <td><p>✅</p></td>
 <td><p><em>None (Monitoring Tool)</em></p></td>
 <td><p>Topic- and node-monitoring health node</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>ros2graph_explorer</strong></p></td>
+<tr class="row-even"><td><p><strong>ros2graph_explorer</strong></p></td>
 <td><p>nilseuropa</p></td>
 <td><p>BSD-3-Clause</p></td>
 <td><p>✅</p></td>
 <td><p><em>None (Debug Tool)</em></p></td>
 <td><p>Dev/debug graph inspector</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>optical_flow_ros</strong></p></td>
+<tr class="row-odd"><td><p><strong>optical_flow_ros</strong></p></td>
 <td><p>adityakamath</p></td>
 <td><p>Apache-2.0</p></td>
 <td><p>✅</p></td>
 <td><p><em>None (Hardware Driver)</em></p></td>
 <td><p>PMW3901 / PAA5100 optical flow sensor driver</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>Fields2Cover v2.0.0</strong></p></td>
+<tr class="row-even"><td><p><strong>Fields2Cover v2.0.0</strong></p></td>
 <td><p>Fields2Cover</p></td>
 <td><p>BSD-3-Clause</p></td>
 <td><p>✅</p></td>
 <td><p><a class="reference external" href="https://doi.org/10.1109/LRA.2023.3248439">Mier et al., 2023</a></p></td>
 <td><p>Built from source; pulls OR-tools (Apache-2.0) + GDAL (MIT)</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>lizard</strong></p></td>
+<tr class="row-odd"><td><p><strong>lizard</strong></p></td>
 <td><p>Agroecology-Lab</p></td>
 <td><p>MIT (©Zauberzeug GmbH)</p></td>
 <td><p>✅</p></td>
 <td><p><em>None (Firmware Tool)</em></p></td>
 <td><p>ESP32 tooling (legacy controller path); retain Zauberzeug notice</p></td>
 </tr>
-<tr class="row-odd"><td><p><strong>YOLOX 0.3.0</strong> + yolox_nano weights</p></td>
+<tr class="row-even"><td><p><strong>YOLOX 0.3.0</strong> + yolox_nano weights</p></td>
 <td><p>Megvii</p></td>
 <td><p>Apache-2.0</p></td>
 <td><p>✅</p></td>
 <td><p><a class="reference external" href="https://arxiv.org/abs/2107.08430">Ge et al., 2021</a></p></td>
 <td><p>Confirm weights terms for commercial use</p></td>
 </tr>
-<tr class="row-even"><td><p><strong>PyTorch (CPU)</strong></p></td>
+<tr class="row-odd"><td><p><strong>PyTorch (CPU)</strong></p></td>
 <td><p>Meta</p></td>
 <td><p>BSD-3-Clause</p></td>
 <td><p>✅</p></td>
