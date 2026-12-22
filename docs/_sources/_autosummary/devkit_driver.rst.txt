@@ -12,6 +12,8 @@
 
    course_over_ground
    devkit_driver_node
+   fourreel_bridge
+   fourreel_depth
    logger
    loop
    map_anchor

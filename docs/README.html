@@ -119,6 +119,17 @@
 <li class="toctree-l4"><a class="reference internal" href="_autosummary/devkit_driver.devkit_driver_node.html#devkit_driver.devkit_driver_node.ros_main"><code class="docutils literal notranslate"><span class="pre">ros_main()</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/devkit_driver.fourreel_bridge.html">devkit_driver.fourreel_bridge</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_autosummary/devkit_driver.fourreel_bridge.html#devkit_driver.fourreel_bridge.FourReelBridge"><code class="docutils literal notranslate"><span class="pre">FourReelBridge</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_autosummary/devkit_driver.fourreel_bridge.html#devkit_driver.fourreel_bridge.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/devkit_driver.fourreel_depth.html">devkit_driver.fourreel_depth</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="_autosummary/devkit_driver.fourreel_depth.html#devkit_driver.fourreel_depth.FourReelClient"><code class="docutils literal notranslate"><span class="pre">FourReelClient</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_autosummary/devkit_driver.fourreel_depth.html#devkit_driver.fourreel_depth.parse_depth_pgm"><code class="docutils literal notranslate"><span class="pre">parse_depth_pgm()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="_autosummary/devkit_driver.fourreel_depth.html#devkit_driver.fourreel_depth.project"><code class="docutils literal notranslate"><span class="pre">project()</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/devkit_driver.logger.html">devkit_driver.logger</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="_autosummary/devkit_driver.logger.logger.html">devkit_driver.logger.logger</a></li>
 <li class="toctree-l4"><a class="reference internal" href="_autosummary/devkit_driver.logger.ros_logger.html">devkit_driver.logger.ros_logger</a></li>
@@ -1066,6 +1077,14 @@ cp<span class="w"> </span>ntrip_secrets.yaml.template<span class="w"> </span>ntr
 </pre></div>
 </div>
 <p>Edit the secrets if not using <a class="reference external" href="https://www.centipede-rtk.org/the-centipede-rtk-network">Centipede</a></p>
+<p><strong>For a 4reel stereo obstacle stop</strong></p>
+<ol class="arabic simple">
+<li><p>Run the two-distance depth calibration on the 4reel dashboard.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">fx</span></code>, <code class="docutils literal notranslate"><span class="pre">fy</span></code>, <code class="docutils literal notranslate"><span class="pre">cx</span></code>, <code class="docutils literal notranslate"><span class="pre">cy</span></code> and the camera pose in <code class="docutils literal notranslate"><span class="pre">src/devkit_bringup/config/fourreel.yaml</span></code>.</p></li>
+<li><p>Set <code class="docutils literal notranslate"><span class="pre">FOURREEL_URL</span></code> in <code class="docutils literal notranslate"><span class="pre">.env</span></code>.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">collision_monitor</span></code> then stops Nav2 motion when points fall in the zone set in <code class="docutils literal notranslate"><span class="pre">collision_monitor.yaml</span></code>, or when depth stops arriving.
+It does not cover commands sent straight to <code class="docutils literal notranslate"><span class="pre">cmd_vel</span></code> (joystick, row following, docking), and it is not a safety function.</p>
 <p><strong>For Mavproxy</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>apt<span class="w"> </span>install<span class="w"> </span>python3-pip
 pip<span class="w"> </span>install<span class="w"> </span>MAVProxy<span class="w"> </span>--break-system-packages
