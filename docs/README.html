@@ -769,7 +769,7 @@ This repository provides the drivers and orchestration for the Sowbot platform, 
 <p>Development is led by the <a href="https://agroecologylab.org.uk" target="_blank">Agroecology Lab</a> building on the core developed by <a href="https://zauberzeug.com/" target="_blank">Zauberzeug</a>.</p>
 <p>Try the <a class="reference external" href="https://agroecology-lab.github.io/Sowbot/">swath planner online</a>.</p>
 <p><strong>Collaborators welcome.</strong>
-See <a class="reference internal" href="#CONTRIBUTING.md"><span class="xref myst">CONTRIBUTING.md</span></a>.</p>
+See <a class="reference external" href="CONTRIBUTING.md"><span class="xref myst">CONTRIBUTING.md</span></a>.</p>
 <p><strong>Milestone — multi-row mission following validated in Gazebo:</strong></p>
 <p><a class="reference external" href="https://www.youtube.com/watch?v=A0CVNcp19vU"><img alt="Multi-row mission following in Gazebo" src="https://img.youtube.com/vi/A0CVNcp19vU/0.jpg" /></a></p>
 <p>(click above image to play video)</p>
@@ -878,7 +878,7 @@ See <a class="reference internal" href="#CONTRIBUTING.md"><span class="xref myst
 <p>None published yet.
 Simulation results are not evidence for the tracked hardware (Gazebo does not model slip).
 Once hardware runs start, each will report: cross-track error (RMS and maximum), share of time in RTK fixed, interventions per hour, and measured stopping distance.
-The progression from bench to supervised rows, with exit criteria for each step, is in <a class="reference internal" href="#docs/field-validation.md"><span class="xref myst">docs/field-validation.md</span></a>.</p>
+The progression from bench to supervised rows, with exit criteria for each step, is in <a class="reference external" href="docs/field-validation.md"><span class="xref myst">docs/field-validation.md</span></a>.</p>
 </section>
 <section id="collaboration">
 <h3>Collaboration<a class="headerlink" href="#collaboration" title="Link to this heading"></a></h3>
@@ -906,7 +906,7 @@ to control a robot of any size without an independent safety subsystem.
 Software-based stops (such as /estop/soft) are NOT a substitute for
 Category 0 or 1 hardware safety stops.</p></li>
 <li><p><strong>CURRENT STATUS</strong>: the hardwired 24V stop loop is still being built and the radar is not yet validated
-on the vehicle (see <a class="reference internal" href="#safety_roadmap.md"><span class="xref myst">safety_roadmap.md</span></a>, O7, O8, O14).
+on the vehicle (see <a class="reference external" href="safety_roadmap.md"><span class="xref myst">safety_roadmap.md</span></a>, O7, O8, O14).
 Operation requires the hard-wired 24V loop, including the physical E-stop path, to be built and tested, or a separately validated independent stop method; otherwise operation is prohibited.
 Until O7, O8 and O14 close, any permitted operation is supervised-only, with a competent person within reach of a physical E-stop (or the separately validated stop control), nobody working near it, and no safety claim made.</p></li>
 <li><p><strong>NO LIABILITY</strong>: To the extent permitted by the laws of England and Wales, the
@@ -965,7 +965,7 @@ If you are allergic to slop, please help us refactor.</p>
 <span class="o">+---------------------------------------------------------+</span>
 </pre></div>
 </div>
-<p><a class="reference internal" href="#docs/images/ui/architecture.md"><span class="xref myst">UI architecture</span></a></p>
+<p><a class="reference external" href="docs/images/ui/architecture.md"><span class="xref myst">UI architecture</span></a></p>
 <section id="flight-controller">
 <h3>Flight controller<a class="headerlink" href="#flight-controller" title="Link to this heading"></a></h3>
 <ul class="simple">
@@ -975,7 +975,7 @@ If you are allergic to slop, please help us refactor.</p>
 <li><p><strong>GNSS:</strong> Two u-blox F9Ps on UART, giving RTK position and moving-baseline heading.</p></li>
 <li><p><strong>I/O:</strong> MAVLink serial to the Limbic SBC via <code class="docutils literal notranslate"><span class="pre">devkit_mavlink_bridge</span></code>; CAN to the motor controllers (driver choice open).</p></li>
 <li><p><strong>Not the rated stop function.</strong>
-Stopping on a bumper, radar or E-stop is done by the hardwired 24V loop, independent of this controller (see <a class="reference internal" href="#safety_roadmap.md"><span class="xref myst">safety_roadmap.md</span></a>).</p></li>
+Stopping on a bumper, radar or E-stop is done by the hardwired 24V loop, independent of this controller (see <a class="reference external" href="safety_roadmap.md"><span class="xref myst">safety_roadmap.md</span></a>).</p></li>
 </ul>
 </section>
 <section id="limbic-sbc-navigation">
@@ -995,7 +995,7 @@ Turns graph goals into velocity commands for the flight controller.</p></li>
 <li><p><strong>Function:</strong> NPU-accelerated inference (YOLO, object tracking).</p></li>
 <li><p><strong>Connectivity:</strong> Gigabit Ethernet to the Limbic SBC, using Zenoh (<code class="docutils literal notranslate"><span class="pre">rmw_zenoh_cpp</span></code>) to publish environment states and conditions.</p></li>
 </ul>
-<p>The older ESP32 and Lizard controller is kept for existing hardware only, with no new features (see <a class="reference internal" href="#docs/lizard-firmware-setup.md"><span class="xref myst">docs/lizard-firmware-setup.md</span></a>).</p>
+<p>The older ESP32 and Lizard controller is kept for existing hardware only, with no new features (see <a class="reference external" href="docs/lizard-firmware-setup.md"><span class="xref myst">docs/lizard-firmware-setup.md</span></a>).</p>
 </section>
 </section>
 <section id="quick-start">
@@ -1211,7 +1211,7 @@ tmux<span class="w"> </span>kill-session<span class="w"> </span>-t<span class="w
 </div>
 <p>Scrolling back (<code class="docutils literal notranslate"><span class="pre">Ctrl-b</span></code> <code class="docutils literal notranslate"><span class="pre">[</span></code>) is the one you’ll reach for most — it’s how you read ROS output that has already scrolled past.
 For mouse-wheel scrolling instead, add <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">-g</span> <span class="pre">mouse</span> <span class="pre">on</span></code> to <code class="docutils literal notranslate"><span class="pre">~/.tmux.conf</span></code>.</p>
-<p>Scenario configs live in <a class="reference internal" href="#tmule/"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">tmule/</span></code></span></a> — see <a class="reference internal" href="#tmule/README.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">tmule/README.md</span></code></span></a> to tweak launch arguments or add your own scenario.</p>
+<p>Scenario configs live in <a class="reference external" href="tmule/"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">tmule/</span></code></span></a> — see <a class="reference external" href="tmule/README.md"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">tmule/README.md</span></code></span></a> to tweak launch arguments or add your own scenario.</p>
 </section>
 </section>
 <section id="interactive-shell">
@@ -1370,7 +1370,7 @@ For mouse-wheel scrolling instead, add <code class="docutils literal notranslate
 </table>
 <section id="upstream-documentation">
 <h2>Upstream documentation<a class="headerlink" href="#upstream-documentation" title="Link to this heading"></a></h2>
-<p>The original Feldfreund DevKit text (components, UI, camera and AXIS setup) is kept in <a class="reference internal" href="#docs/upstream-feldfreund-readme.md"><span class="xref myst">docs/upstream-feldfreund-readme.md</span></a>.
+<p>The original Feldfreund DevKit text (components, UI, camera and AXIS setup) is kept in <a class="reference external" href="docs/upstream-feldfreund-readme.md"><span class="xref myst">docs/upstream-feldfreund-readme.md</span></a>.
 Parts of it do not apply to Sowbot, see the note at the top of that file.</p>
 </section>
 </section>
