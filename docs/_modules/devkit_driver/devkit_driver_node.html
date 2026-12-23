@@ -921,6 +921,7 @@
     <span class="k">try</span><span class="p">:</span>
         <span class="n">rclpy</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">devkit_driver</span><span class="p">)</span>
     <span class="k">except</span> <span class="p">(</span><span class="n">ExternalShutdownException</span><span class="p">,</span> <span class="ne">KeyboardInterrupt</span><span class="p">):</span>
+        <span class="c1"># Ctrl+C is the normal way to stop this; exit quietly.</span>
         <span class="k">pass</span>
     <span class="k">finally</span><span class="p">:</span>
         <span class="c1"># destroy_node() (closes the ReconDEMLogger CSV handle, see its</span>

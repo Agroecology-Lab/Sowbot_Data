@@ -1082,6 +1082,7 @@
                 <span class="k">try</span><span class="p">:</span>
                     <span class="n">rows</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">row_id</span><span class="p">)]</span> <span class="o">=</span> <span class="n">node</span><span class="o">.</span><span class="n">name</span>
                 <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+                    <span class="c1"># Skip rows whose row_id is not a number.</span>
                     <span class="k">pass</span>
         <span class="k">return</span> <span class="n">rows</span></div>
 

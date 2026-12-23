@@ -843,10 +843,12 @@
         <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">:</span>
             <span class="n">os</span><span class="o">.</span><span class="n">killpg</span><span class="p">(</span><span class="n">pgid</span><span class="p">,</span> <span class="n">signal</span><span class="o">.</span><span class="n">SIGKILL</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">ProcessLookupError</span><span class="p">:</span>
+        <span class="c1"># The process group has already exited.</span>
         <span class="k">pass</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">proc</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">TimeoutExpired</span><span class="p">:</span>
+        <span class="c1"># Best effort: stop waiting even if the process has not been reaped.</span>
         <span class="k">pass</span></div>
 
 
@@ -897,6 +899,7 @@
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+                <span class="c1"># The stale file is already gone or cannot be removed.</span>
                 <span class="k">pass</span>
     <span class="n">daemons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">spawn_logged</span><span class="p">(</span>
         <span class="p">[</span><span class="s1">&#39;Xvfb&#39;</span><span class="p">,</span> <span class="n">display</span><span class="p">,</span> <span class="s1">&#39;-screen&#39;</span><span class="p">,</span> <span class="s1">&#39;0&#39;</span><span class="p">,</span> <span class="s1">&#39;1920x1080x24&#39;</span><span class="p">,</span> <span class="s1">&#39;-nolisten&#39;</span><span class="p">,</span> <span class="s1">&#39;tcp&#39;</span><span class="p">],</span>

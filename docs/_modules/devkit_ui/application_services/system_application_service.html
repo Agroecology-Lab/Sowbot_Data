@@ -982,6 +982,7 @@
         <span class="k">try</span><span class="p">:</span>
             <span class="n">stop_all</span><span class="p">(</span><span class="n">daemons</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+            <span class="c1"># Best-effort cleanup of RViz daemons.</span>
             <span class="k">pass</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_launch_medkit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Any</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>

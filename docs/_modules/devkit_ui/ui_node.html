@@ -1040,6 +1040,7 @@
     <span class="k">try</span><span class="p">:</span>
         <span class="n">rclpy</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">ExternalShutdownException</span><span class="p">:</span>
+        <span class="c1"># ROS is shutting down from outside; exit quietly.</span>
         <span class="k">pass</span></div>
 
 
